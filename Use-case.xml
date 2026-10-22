@@ -1,0 +1,139 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Страница-1" id="Hs_SsZNvS4X1J9tGcZ8t">
+    <mxGraphModel dx="1030" dy="623" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys_boundary" parent="1" style="shape=rect;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;fillColor=#f8f9fa;strokeColor=#000000;strokeWidth=2;align=center;spacingTop=10;" value="Медицинский информационный комплекс (Учет нагрузок и статистики)" vertex="1">
+          <mxGeometry height="780" width="760" x="240" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_guest" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" value="Гость" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_doctor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" value="Врач" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_nurse" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" value="Медсестра&#xa;стационара" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" value="Администратор" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_auth" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" value="Вход в систему&#xa;(Авторизация)" vertex="1">
+          <mxGeometry height="60" width="150" x="290" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_logout" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" value="Выход из системы" vertex="1">
+          <mxGeometry height="50" width="140" x="500" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_reset" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;" value="Восстановление&#xa;доступа" vertex="1">
+          <mxGeometry height="50" width="140" x="490" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_doc_view" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Просмотр личного&#xa;дневного журнала" vertex="1">
+          <mxGeometry height="55" width="160" x="290" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_doc_enter" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Ввод дневной нагрузки&#xa;и выполненных услуг" vertex="1">
+          <mxGeometry height="55" width="160" x="290" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_doc_calc" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontStyle=2;" value="Автоматический&#xa;расчет У.Е." vertex="1">
+          <mxGeometry height="55" width="140" x="520" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_doc_edit" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Редактирование записей&#xa;текущей смены" vertex="1">
+          <mxGeometry height="55" width="160" x="290" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_doc_print" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Печать дневного отчета" vertex="1">
+          <mxGeometry height="55" width="140" x="520" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_nurse_enter" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Ввод статистических&#xa;данных стационара" vertex="1">
+          <mxGeometry height="55" width="160" x="290" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_nurse_rep" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Формирование квартального&#xa;и годового отчетов" vertex="1">
+          <mxGeometry height="55" width="160" x="290" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_nurse_pct" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=2;" value="Расчет процентов&#xa;профилей (хирургия/терапия)" vertex="1">
+          <mxGeometry height="55" width="150" x="520" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_nurse_export" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="Экспорт отчетов&#xa;в PDF / Excel" vertex="1">
+          <mxGeometry height="50" width="150" x="520" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_admin_ref" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" value="Ведение справочника&#xa;исследований и У.Е." vertex="1">
+          <mxGeometry height="55" width="160" x="290" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_admin_users" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" value="Управление учетными&#xa;записями пользователей" vertex="1">
+          <mxGeometry height="55" width="160" x="290" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_admin_log" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" value="Мониторинг журнала&#xa;аудита системы" vertex="1">
+          <mxGeometry height="55" width="150" x="720" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_admin_backup" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" value="Резервное копирование БД" vertex="1">
+          <mxGeometry height="55" width="150" x="720" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_g1" edge="1" parent="1" source="actor_guest" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_g2" edge="1" parent="1" source="actor_guest" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_reset">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d1" edge="1" parent="1" source="actor_doctor" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d2" edge="1" parent="1" source="actor_doctor" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d3" edge="1" parent="1" source="actor_doctor" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_doc_view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d4" edge="1" parent="1" source="actor_doctor" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_doc_enter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d5" edge="1" parent="1" source="actor_doctor" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_doc_edit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_n1" edge="1" parent="1" source="actor_nurse" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_n2" edge="1" parent="1" source="actor_nurse" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_n3" edge="1" parent="1" source="actor_nurse" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_nurse_enter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_n4" edge="1" parent="1" source="actor_nurse" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_nurse_rep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_a1" edge="1" parent="1" source="actor_admin" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_a2" edge="1" parent="1" source="actor_admin" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_logout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_a3" edge="1" parent="1" source="actor_admin" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_admin_ref">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_a4" edge="1" parent="1" source="actor_admin" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_admin_users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_a5" edge="1" parent="1" source="actor_admin" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_admin_log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_a6" edge="1" parent="1" source="actor_admin" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uc_admin_backup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_ext1" edge="1" parent="1" source="uc_reset" style="edgeStyle=dashLinePattern=1 2;dashed=1;html=1;endArrow=open;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="uc_auth" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_ext2" edge="1" parent="1" source="uc_doc_print" style="edgeStyle=dashLinePattern=1 2;dashed=1;html=1;endArrow=open;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="uc_doc_view" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_inc1" edge="1" parent="1" source="uc_doc_enter" style="edgeStyle=dashLinePattern=1 2;dashed=1;html=1;endArrow=open;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="uc_doc_calc" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_inc2" edge="1" parent="1" source="uc_nurse_rep" style="edgeStyle=dashLinePattern=1 2;dashed=1;html=1;endArrow=open;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="uc_nurse_pct" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_ext3" edge="1" parent="1" source="uc_nurse_export" style="edgeStyle=dashLinePattern=1 2;dashed=1;html=1;endArrow=open;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="uc_nurse_rep" value="&amp;lt;&amp;amp:lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
