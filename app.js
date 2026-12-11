@@ -32,9 +32,9 @@ const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', '�
 const PERIODS = [['', 'Весь год'], ['1', 'I квартал'], ['2', 'II квартал'], ['3', 'III квартал'], ['4', 'IV квартал']];
 const ROLE = { DOCTOR: { key: 'doctor', label: 'Врач' }, STATISTICIAN: { key: 'nurse', label: 'Медсестра' }, ADMIN: { key: 'admin', label: 'Администратор' } };
 const TABS = {
-  doctor: [['doctor', 'Журнал'], ['doctor-month', 'Итоги месяца']],
-  nurse: [['nurse', 'Сводный отчёт'], ['nurse-ward', 'Статистика отделений']],
-  admin: [['admin', 'Справочник'], ['admin-users', 'Сотрудники'], ['admin-stats', 'Отчёт'], ['admin-log', 'Журнал действий']]
+  doctor: [['doctor', 'Журнал'], ['doctor-month', 'Итоги месяца'], ['doctor-chat', 'Чат']],
+  nurse: [['nurse', 'Сводный отчёт'], ['nurse-ward', 'Статистика отделений'], ['nurse-chat', 'Чат']],
+  admin: [['admin', 'Справочник'], ['admin-users', 'Сотрудники'], ['admin-stats', 'Отчёт'], ['admin-log', 'Журнал действий'], ['admin-chat', 'Чат']]
 };
 const TITLE = { doctor: 'АРМ Врача — журнал исследований и У.Е.', nurse: 'АРМ Медсестры — сводный отчёт', admin: 'АРМ Администратора — справочник и доступ' };
 const ACT = {
@@ -98,11 +98,12 @@ function shell(route, main, foot) {
 }
 
 function vLogin() {
+  const fe = ui.loginFe || {};
   return `<div class="lgw"><form class="login" data-form="login" novalidate><h1>Авторизация в медицинском комплексе</h1><p class="mu">Введите рабочий email и пароль.</p>`
     + (ui.loginErr ? `<div class="alert" role="alert">${esc(ui.loginErr)}</div>` : '')
     + (location.protocol === 'file:' ? `<div class="alert" role="alert">Страница открыта как файл — браузер заблокирует запросы к серверу. Запустите локальный сервер (см. README).</div>` : '')
-    + `<label class="fld">Email<input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(ui.loginEmail)}"></label>`
-    + `<label class="fld">Пароль<input id="lg-pass" type="password" autocomplete="current-password"></label>`
+    + `<label class="fld${fe.email ? ' has-err' : ''}">Email<input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(ui.loginEmail)}"${fe.email ? ' aria-invalid="true" aria-describedby="lg-email-e"' : ''}>${fe.email ? `<span class="err" id="lg-email-e">${esc(fe.email)}</span>` : ''}</label>`
+    + `<label class="fld${fe.pass ? ' has-err' : ''}">Пароль<input id="lg-pass" type="password" autocomplete="current-password"${fe.pass ? ' aria-invalid="true" aria-describedby="lg-pass-e"' : ''}>${fe.pass ? `<span class="err" id="lg-pass-e">${esc(fe.pass)}</span>` : ''}</label>`
     + `<button class="btn" type="submit"${ui.loginBusy ? ' disabled' : ''}>${ui.loginBusy ? 'Вход…' : 'Войти в систему'}</button></form></div>`;
 }
 
@@ -235,10 +236,11 @@ function vAudit() {
     : `<p class="empty">Действий пока нет. Здесь появятся входы, смены, правки справочника и сотрудников.</p>`, ''];
 }
 
-const V = { doctor: vJournal, 'doctor-month': vMonth, nurse: vReport, 'nurse-ward': vWard, admin: vCatalog, 'admin-users': vUsers, 'admin-stats': vReport, 'admin-log': vAudit };
+const vChat = () => [Chat.html(), ''];
+const V = { doctor: vJournal, 'doctor-month': vMonth, 'doctor-chat': vChat, nurse: vReport, 'nurse-ward': vWard, 'nurse-chat': vChat, admin: vCatalog, 'admin-users': vUsers, 'admin-stats': vReport, 'admin-log': vAudit, 'admin-chat': vChat };
 
 /* ------------------------------------ загрузка данных ------------------------------------ */
-async function loadDay() { const s = dayInfo().shift; D.entries = s ? await Api.entries(s.id) : []; ui.draft = {}; ui.dirty = false; }
+async function loadDay() { const s = dayInfo().shift; D.entries = s ? await Api.entries(s.id) : []; ui.draft = {}; ui.badQ = new Set(); ui.dirty = false; }
 async function loadJournal() {
   const [cat, sh] = await Promise.all([Api.catalogAll(), Api.shiftsFrom(iso(ui.y, ui.m, 1))]);
   D.catalog = cat; D.shifts = sh; await loadDay();
@@ -263,20 +265,34 @@ const LOAD = {
   admin: async () => { D.catalog = await Api.catalogAll(); },
   'admin-users': async () => { D.users = await Api.usersAll(); },
   'admin-stats': async () => { D.report = await Api.wardReport(ui.ry, ui.rq); },
-  'admin-log': async () => { const [a, u] = await Promise.all([Api.audit(ui.ap), Api.usersAll()]); D.audit = a; D.users = u; }
+  'admin-log': async () => { const [a, u] = await Promise.all([Api.audit(ui.ap), Api.usersAll()]); D.audit = a; D.users = u; },
+  'doctor-chat': () => Chat.start(), 'nurse-chat': () => Chat.start(), 'admin-chat': () => Chat.start()
 };
 
 /* ----------------------------------- отрисовка / роутинг ----------------------------------- */
 let seq = 0;
+// Страница ошибки загрузки: 403 / 404 / 5xx / нет связи (отчёт 3/3). Текст объясняет, что случилось и что делать.
+function errPage(e) {
+  const s = e.status;
+  const m = s === 0 ? ['!', 'Нет связи с сервером', 'Проверьте подключение к сети и адрес сервера в config.js. Введённые данные не потеряны — повторите попытку.']
+    : s === 403 ? ['403', 'Недостаточно прав', 'У вашей роли нет доступа к этому разделу. Обратитесь к администратору.']
+    : s === 404 ? ['404', 'Не найдено', e.message || 'Запрошенные данные не найдены.']
+    : s >= 500 ? [String(s), 'Сервер не смог обработать запрос', 'Это не ваша ошибка. Повторите попытку через минуту; если ошибка повторяется — сообщите администратору.']
+    : ['!', 'Не удалось загрузить данные', e.message];
+  return `<div class="errpage" role="alert"><div class="code">${esc(m[0])}</div><h1>${esc(m[1])}</h1><p class="mu">${esc(m[2])}</p><div class="acts"><button class="btn" data-act="retry">Повторить</button><button class="btn sec" data-act="home">На главную</button></div></div>`;
+}
 function paint() {
   if (!SES) { $('#app').innerHTML = vLogin() + '<div id="modal"></div>'; return; }
   const c = document.querySelector('.chips'), sl = c ? c.scrollLeft : 0;
   let html;
   if (ui.loading) html = shell(ui.route, `<p class="empty" role="status"><span class="spin"></span>Загрузка…</p>`);
-  else if (ui.error) html = shell(ui.route, `<div class="card empty-card"><p class="err-t">${esc(ui.error.message)}</p><button class="btn" data-act="retry">Повторить</button></div>`);
+  else if (ui.error) html = shell(ui.route, errPage(ui.error));
   else { const [m, f] = V[ui.route](); html = shell(ui.route, m, f); }
+  const chat = /-chat$/.test(ui.route || '') && !ui.loading && !ui.error;
+  document.documentElement.classList.toggle('is-chat', /-chat$/.test(ui.route || ''));
   $('#app').innerHTML = html + '<div id="modal"></div>';
   const c2 = document.querySelector('.chips'); if (c2) c2.scrollLeft = sl;
+  if (chat) Chat.mounted();
   if (ui.modal) showModal();
 }
 async function load(fn, o = {}) {
@@ -291,19 +307,19 @@ function render() {
   if (!SES) { ui.route = null; if (location.hash !== '#login') { location.replace('#login'); return; } paint(); return; }
   const k = ROLE[SES.user.role].key, r = location.hash.slice(1);
   if (!V[r] || r.split('-')[0] !== k) { location.replace('#' + k); return; }
-  if (ui.route !== r) { ui.route = r; ui.sel = null; ui.dirty = false; ui.draft = {}; ui.s = ''; ui.sf = ''; ui.ap = 0; ui.modal = null; }
+  if (ui.route !== r) { if (/-chat$/.test(ui.route || '')) Chat.stop(); ui.route = r; ui.sel = null; ui.dirty = false; ui.draft = {}; ui.s = ''; ui.sf = ''; ui.ap = 0; ui.modal = null; }
   load(LOAD[r]);
 }
 function startSession(r) {
   SES = { token: r.accessToken, expiresAt: Date.now() + r.expiresIn * 1000 - 5000, user: r.user };
   Session.save(SES);
-  Object.assign(ui, { route: null, loginErr: '', loginBusy: false, modal: null, dirty: false, draft: {}, sel: null });
+  Object.assign(ui, { route: null, loginFe: null, loginErr: '', loginBusy: false, modal: null, dirty: false, draft: {}, sel: null });
   const h = '#' + ROLE[r.user.role].key;
   if (location.hash === h) render(); else location.hash = h;
 }
 function endSession(msg) {
-  Session.clear(); SES = null; seq++; busy(false);
-  Object.assign(ui, { route: null, loginErr: msg || '', loginBusy: false, modal: null, dirty: false, draft: {}, sel: null, loading: false, pending: false });
+  Chat.stop(); Session.clear(); SES = null; seq++; busy(false);
+  Object.assign(ui, { route: null, loginFe: null, loginErr: msg || '', loginBusy: false, modal: null, dirty: false, draft: {}, sel: null, loading: false, pending: false });
   if (location.hash === '#login') render(); else location.hash = 'login';
 }
 Api.onUnauthorized = () => { if (SES) endSession('Сессия истекла или была завершена. Войдите снова.'); };
@@ -312,15 +328,22 @@ async function doLogin() {
   if (ui.loginBusy) return;
   const email = $('#lg-email').value.trim(), pw = $('#lg-pass').value;
   ui.loginEmail = email;
-  if (!email || !pw) { ui.loginErr = 'Введите email и пароль'; return paint(); }
-  ui.loginBusy = true; ui.loginErr = ''; paint();
+  const fe = {};
+  if (!email) fe.email = 'Введите email'; else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fe.email = 'Email указан неверно. Пример: name@clinic.by';
+  if (!pw) fe.pass = 'Введите пароль';
+  if (fe.email || fe.pass) { ui.loginFe = fe; ui.loginErr = ''; paint(); const f = $(fe.email ? '#lg-email' : '#lg-pass'); if (f) f.focus(); return; }
+  ui.loginBusy = true; ui.loginErr = ''; ui.loginFe = null; paint();
   try {
     const r = await Api.login(email, pw);
     if (!ROLE[r.user.role]) throw new ApiError(0, 'Неизвестная роль пользователя: ' + r.user.role);
     startSession(r);
   } catch (e) {
-    ui.loginBusy = false; ui.loginErr = e.status === 401 ? 'Неверный email или пароль' : e.message; paint();
-    const f = $('#lg-pass'); if (f) f.focus();
+    ui.loginBusy = false;
+    if (e.status === 401) { ui.loginErr = 'Неверный email или пароль.'; ui.loginFe = { pass: 'Проверьте пароль, раскладку клавиатуры и Caps Lock' }; }
+    else if (e.status === 0) ui.loginErr = 'Нет связи с сервером. Проверьте подключение к сети и попробуйте снова.';
+    else { ui.loginErr = e.message; ui.loginFe = e.fields && (e.fields.email || e.fields.password) ? { email: e.fields.email, pass: e.fields.password } : null; }
+    paint();
+    const f = $(ui.loginFe && ui.loginFe.email ? '#lg-email' : '#lg-pass'); if (f) f.focus();
   }
 }
 
@@ -449,6 +472,7 @@ const A = {
   /* --- сессия --- */
   async logout() { if (!(await guard())) return; try { await Api.logout(); } catch (e) { /* токен мог истечь — это не мешает выйти */ } endSession(); },
   retry() { load(LOAD[ui.route]); },
+  home() { location.hash = '#' + ROLE[SES.user.role].key; },
 
   /* --- журнал врача --- */
   month(t) { return nav(() => { ui.m = +t.value; ui.d = defaultDay(); }); },
@@ -457,7 +481,7 @@ const A = {
   today() { const T = todayISO(); return nav(() => { ui.y = +T.slice(0, 4); ui.m = +T.slice(5, 7) - 1; ui.d = +T.slice(8, 10); }, loadJournal); },
   goday(t) { const s = t.dataset.v; ui.y = +s.slice(0, 4); ui.m = +s.slice(5, 7) - 1; ui.d = +s.slice(8, 10); location.hash = 'doctor'; },
   open() { return act(() => Api.shiftOpen(), 'Смена открыта'); },
-  save() { const i = dayInfo(); if (!i.editable || !ui.dirty) return; return act(() => saveDraft(i.shift.id), 'Дневной журнал сохранён'); },
+  save() { const i = dayInfo(); if (!i.editable || !ui.dirty) return; if (ui.badQ && ui.badQ.size) return toast('Исправьте поля с ошибками: нужно целое число от 0 до 100 000', true); return act(() => saveDraft(i.shift.id), 'Дневной журнал сохранён'); },
   async 'close-shift'() {
     const i = dayInfo(), s = i.shift; if (!s || s.closedAt) return;
     const ok = await askConfirm({ title: 'Закрыть смену?', text: i.editable && ui.dirty ? 'Несохранённые изменения будут сохранены. После закрытия вносить и менять данные в этой смене будет нельзя.' : 'После закрытия вносить и менять данные в этой смене будет нельзя.', ok: 'Закрыть смену' });
@@ -603,9 +627,10 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (/^(SELECT|INPUT)$/.test(t.tagName) && t.dataset.act && A[t.dataset.act]) A[t.dataset.act](t, e);
 });
+Object.assign(A, Chat.actions);
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-form]'); if (!f) return;
-  e.preventDefault(); if (f.dataset.form === 'login') doLogin(); else A.ok();
+  e.preventDefault(); if (f.dataset.form === 'login') doLogin(); else if (f.dataset.form === 'chat') Chat.send(); else A.ok();
 });
 document.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('q')) e.target.select(); });
 document.addEventListener('input', e => {
@@ -613,13 +638,17 @@ document.addEventListener('input', e => {
   if (t.classList.contains('q')) {
     const v = Math.min(100000, Math.max(0, parseInt(t.value, 10) || 0)), id = +t.dataset.id, rows = jrows(dayInfo()), r = rows.find(r => r.id === id);
     if (!r) return;
+    const raw = t.value.trim(), bad = raw !== '' && (!/^\d+$/.test(raw) || +raw > 100000), B = ui.badQ || (ui.badQ = new Set());
+    if (bad) { t.setAttribute('aria-invalid', 'true'); B.add(id); } else { t.removeAttribute('aria-invalid'); B.delete(id); }
     if (v === r.saved) delete ui.draft[id]; else ui.draft[id] = v;
     ui.dirty = Object.keys(ui.draft).length > 0;
     const ue = $('#ue' + id); if (ue) ue.textContent = fmt(v * r.rate);
     const tot = jtotals(rows);
     $('#tq').textContent = tot.n; $('#tu').textContent = fmt(tot.u);
-    $('#dot').className = 'dot' + (ui.dirty ? ' d' : ''); $('#st').textContent = ui.dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены';
-    $('#save').disabled = !ui.dirty;
+    $('#dot').className = 'dot' + (ui.dirty || B.size ? ' d' : '');
+    $('#st').textContent = B.size ? 'Количество — целое число от 0 до 100 000. Исправьте выделенные поля.' : ui.dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены';
+    $('#st').className = 'mu' + (B.size ? ' err-t' : '');
+    $('#save').disabled = !ui.dirty || B.size > 0;
   } else if (t.dataset.act === 'srch') { ui.s = t.value; $('#tb').innerHTML = crows(); }
 });
 document.addEventListener('keydown', e => {

@@ -24,7 +24,7 @@ const ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://127.0
 /* ---------- утилиты ---------- */
 const today = () => { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(x => p[x.type] = x.value); return `${p.year}-${p.month}-${p.day}`; };
 const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const STATUS = { 400: 'BAD_REQUEST', 401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 404: 'NOT_FOUND', 409: 'CONFLICT', 500: 'INTERNAL_SERVER_ERROR' };
+const STATUS = { 400: 'BAD_REQUEST', 401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 404: 'NOT_FOUND', 409: 'CONFLICT', 429: 'TOO_MANY_REQUESTS', 503: 'SERVICE_UNAVAILABLE', 500: 'INTERNAL_SERVER_ERROR' };
 class HttpErr extends Error { constructor(status, message, fields) { super(message); this.status = status; this.fields = fields || {}; } }
 const created = body => ({ __st: 201, body });
 const E = (s, m, f) => new HttpErr(s, m, f);
@@ -247,6 +247,48 @@ route('GET', '/reports/ward/export', ['STATISTICIAN', 'ADMIN'], req => { const f
 route('GET', '/audit', ['ADMIN'], req => pageOf([...db.audit].sort((a, b) => b.id - a.id), paging(req.q)));
 
 /* ---------- HTTP ---------- */
+/* ---------- чат: групповая рассылка (контракт — docs/CHAT_API.md) ----------
+ * Участник «в сети», если делал запрос к чату за последние 20 с. Плюс три демонстрационных участника.
+ * Отключить автоматические сообщения демо-участников: CHAT_BOTS=0.
+ * Проверка ошибок: сообщение «/fail» → 503; больше 5 сообщений за 5 секунд → 429. */
+const CHAT_BOTS = process.env.CHAT_BOTS !== '0';
+const chat = { msgs: [], seq: 0, seen: new Map(), sent: new Map() };
+const FAKE = [
+  { id: 901, fullName: 'Лебедева Е.С.', role: 'DOCTOR', online: true },
+  { id: 902, fullName: 'Петров И.А.', role: 'DOCTOR', online: false },
+  { id: 903, fullName: 'Орлова М.В.', role: 'STATISTICIAN', online: true }
+];
+const vMsg = m => ({ id: m.id, senderId: m.senderId, senderName: m.senderName, senderRole: m.senderRole, text: m.text, sentAt: m.sentAt, type: 'MESSAGE' });
+const chatPush = (f, text, at) => { const m = { id: ++chat.seq, senderId: f.id, senderName: f.fullName, senderRole: f.role, text, sentAt: at || new Date().toISOString() }; chat.msgs.push(m); return m; };
+[[1500, 903, 'Коллеги, напоминаю: отчёт по отделениям до конца недели.'], [1490, 901, 'Приняла, подготовлю к четвергу.'], [210, 901, 'Добрый день! На ЭХО КГ завтра свободно окно в 11:00.'],
+ [190, 903, 'Спасибо, записала.'], [45, 901, 'Аппарат №2 вернули с профилактики, можно работать.'], [12, 903, 'Принято.']]
+  .forEach(([min, id, t]) => chatPush(FAKE.find(f => f.id === id), t, new Date(Date.now() - min * 60000).toISOString()));
+const seen = u => chat.seen.set(u.id, Date.now());
+route('GET', '/chat/messages', [], (req, u) => {
+  seen(u);
+  const lim = Math.min(100, Math.max(1, +req.q.get('limit') || 50)), after = +req.q.get('afterId') || 0, before = +req.q.get('beforeId') || 0;
+  if (after) return { items: chat.msgs.filter(m => m.id > after).slice(0, lim).map(vMsg), hasMore: false };
+  const pool = before ? chat.msgs.filter(m => m.id < before) : chat.msgs;
+  return { items: pool.slice(-lim).map(vMsg), hasMore: pool.length > lim };
+});
+route('POST', '/chat/messages', [], (req, u) => {
+  seen(u);
+  const b = body(req, { text: [R.notBlank, R.size(0, 2000)] }), text = b.text.trim();
+  if (text === '/fail') throw E(503, 'Сервис чата временно недоступен');
+  const now = Date.now(), L = (chat.sent.get(u.id) || []).filter(t => now - t < 5000);
+  if (L.length >= 5) throw E(429, 'Слишком часто. Подождите несколько секунд.');
+  L.push(now); chat.sent.set(u.id, L);
+  const m = chatPush({ id: u.id, fullName: u.fullName, role: u.role }, text);
+  if (CHAT_BOTS && !text.startsWith('/')) setTimeout(() => chatPush(FAKE[2], ['Принято.', 'Спасибо, учту.', 'Поняла, передам коллегам.'][chat.seq % 3]), 3000);
+  return created(vMsg(m));
+});
+route('GET', '/chat/participants', [], (req, u) => {
+  seen(u);
+  const real = db.users.filter(x => x.active).map(x => ({ id: x.id, fullName: x.fullName, role: x.role, online: Date.now() - (chat.seen.get(x.id) || 0) < 20000 }));
+  return [...real, ...FAKE];
+});
+if (CHAT_BOTS) setInterval(() => chatPush(FAKE[Math.random() < .5 ? 0 : 2], ['Кто свободен на УЗИ БЦА?', 'Журнал за смену заполнила.', 'Нужна помощь с протоколом ЭЭГ.', 'Связь с лабораторией восстановлена.'][Math.floor(Math.random() * 4)]), 25000);
+
 function send(res, cors, status, data, extra = {}) {
   const buf = data == null ? null : Buffer.isBuffer(data) ? data : Buffer.from(JSON.stringify(data));
   res.writeHead(status, { ...cors, ...(buf && !extra['Content-Type'] ? { 'Content-Type': 'application/json' } : {}), ...extra });

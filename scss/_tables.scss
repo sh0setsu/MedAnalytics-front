@@ -1,0 +1,28 @@
+@use 'mixins' as *;
+
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--hd); text-align: left; font-weight: 600; font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--bd2); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--bd); }
+tbody tr:nth-child(even) { background: var(--zb); }
+tr {
+  &.sel { background: var(--sel) !important; }
+  &.tot { background: var(--tot) !important; font-weight: 600; }
+  &[data-act] { cursor: pointer; }
+}
+.acts-c { white-space: nowrap; .btn { margin-right: 6px; &:last-child { margin-right: 0; } } }
+
+// На телефоне таблица превращается в стопку карточек (flex-колонки).
+@include phone {
+  .rt {
+    thead { display: none; }
+    &, tbody, tr, td { display: block; }
+    tr { padding: 10px 12px; border-bottom: 1px solid var(--bd); }
+    td {
+      @include flex(row, 0, center, space-between); padding: 3px 0; border: 0;
+      &::before { content: attr(data-l); color: var(--mu); font-size: 12px; }
+      &:empty { display: none; }
+      &.n { display: block; padding: 0 0 4px; .sub { display: inline-block; margin-left: 8px; } }
+    }
+  }
+  .acts-c { display: flex !important; flex-wrap: wrap; gap: 6px; justify-content: flex-start !important; .btn { margin: 0; } }
+}

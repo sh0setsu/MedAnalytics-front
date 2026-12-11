@@ -1,0 +1,20 @@
+@use 'mixins' as *;
+
+.ov { position: fixed; inset: 0; z-index: 20; @include flex(row, 0, center, center); padding: 16px; background: rgba(17, 24, 39, .55); }
+.md {
+  width: 480px; max-width: 100%; max-height: calc(100% - 16px); overflow-y: auto; padding: 24px; background: var(--sf);
+  border-radius: 12px; @include flex(column, 14px); box-shadow: 0 8px 32px rgba(0, 0, 0, .25);
+  form { @include flex(column, 14px); }
+}
+.acts { @include flex(row, 8px, stretch, flex-end); }
+.toast {
+  position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); z-index: 30; padding: 10px 16px;
+  border-radius: 8px; background: var(--tx); color: var(--sf);
+  &.bad { background: var(--red); color: #fff; max-width: calc(100% - 32px); text-align: center; }
+}
+@include phone {
+  .ov { align-items: flex-end; padding: 0; }
+  .md { width: 100%; border-radius: 16px 16px 0 0; padding: 20px 20px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .acts .btn { flex: 1; }
+  .toast { bottom: auto; top: calc(72px + env(safe-area-inset-top, 0px)); }
+}

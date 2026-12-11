@@ -38,15 +38,21 @@
 - **Итоги месяца** врача считаются на клиенте из смен и записей месяца (отдельного endpoint нет).
 - **Сотрудники и журнал действий** — настоящие данные сервера (пагинация аудита, имена вместо id).
 
+## Чат, SCSS, ошибки
+- **Чат (групповая рассылка)** — вкладка «Чат» у всех ролей: `chat.js`, контракт `docs/CHAT_API.md`.
+- **Стили** пишутся в `scss/` (SASS) → `npm install && npm run build:css` → `styles.css` (скомпилированный файл лежит в репозитории, для запуска Node не нужен).
+- **Ошибки пользователя** — поля, страницы ошибок, чат; список — `docs/REPORTS.md`.
+
 ## Файлы
-- `index.html`, `styles.css` — оболочка и стили (дизайн-система прототипа сохранена)
+- `index.html`, `styles.css` — оболочка и скомпилированные стили (исходники — `scss/`)
+- `chat.js` — чат: интерфейс, опрос/WebSocket, повтор отправки
 - `config.js` — адрес API и часовой пояс (`Europe/Minsk`, как `app.zone` на бэке — от него зависит «сегодня»)
 - `api.js` — HTTP-клиент: токен, ошибки `{message, fields}`, пагинация, скачивание файлов
 - `app.js` — экраны, роутинг по хэшу, формы и действия
 - `dev/mock-server.js` — мок API; `dev/tests/` — сквозные тесты (Playwright, Python)
-- `figma-plugin/` — исходный плагин, без изменений
+- `figma-plugin/` — исходный плагин, без изменений; `figma-plugins/` — плагины для отчётов 2/2, 3/3, 5/3
 
 ## Тесты
     node dev/mock-server.js &  python3 -m http.server 5173 &
     pip install playwright && playwright install chromium
-    python3 dev/tests/e2e.py && python3 dev/tests/e2e2.py
+    python3 dev/tests/e2e.py && python3 dev/tests/e2e2.py && CHAT_BOTS=0 python3 dev/tests/e2e_chat.py

@@ -34,7 +34,7 @@ class ApiError extends Error {
 
 const HTTP_TEXT = {
   400: 'Некорректный запрос', 401: 'Требуется авторизация', 403: 'Недостаточно прав',
-  404: 'Не найдено', 409: 'Конфликт данных', 413: 'Слишком большой запрос',
+  404: 'Не найдено', 409: 'Конфликт данных', 413: 'Слишком большой запрос', 429: 'Слишком много запросов. Подождите немного и повторите.',
   500: 'Внутренняя ошибка сервера', 502: 'Сервер недоступен', 503: 'Сервер недоступен', 504: 'Сервер не отвечает'
 };
 
@@ -134,5 +134,11 @@ const Api = {
   wardExport: (year, quarter, format) => request('GET', '/reports/ward/export', { query: { year, quarter, format }, blob: true }),
 
   /* --- аудит (ADMIN) --- */
-  audit: (page, size = 20) => request('GET', '/audit', { query: { page, size } })
+  audit: (page, size = 20) => request('GET', '/audit', { query: { page, size } }),
+
+  /* --- чат, групповая рассылка (контракт: docs/CHAT_API.md; при отличиях от API 5/2 правятся пути здесь) --- */
+  chatHistory: (beforeId, limit) => request('GET', '/chat/messages', { query: { beforeId, limit } }),
+  chatSince: afterId => request('GET', '/chat/messages', { query: { afterId, limit: 100 } }),
+  chatSend: text => request('POST', '/chat/messages', { body: { text } }),
+  chatParticipants: () => request('GET', '/chat/participants')
 };

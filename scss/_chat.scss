@@ -1,0 +1,73 @@
+@use 'mixins' as *;
+
+// ===== Отчёты 5/3 и 5/4: чат (групповая рассылка) =====
+// Экран чата занимает всю высоту окна: список сообщений прокручивается внутри, шапка и поле ввода остаются на месте.
+.is-chat #app { height: 100%; }
+.is-chat main { min-height: 0; padding-bottom: 16px; @include phone { padding: 8px; } }
+
+.chat {
+  flex: 1; min-height: 0; @include flex(row); background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; overflow: hidden;
+}
+.chat-side {
+  flex: 0 0 280px; @include flex(column); border-right: 1px solid var(--bd); background: var(--zb);
+  h2 { font-size: 14px; padding: 14px 16px 8px; }
+  @include phone {
+    position: absolute; inset: 0; z-index: 4; flex-basis: auto; display: none; border: 0;
+    &.open { display: flex; }
+  }
+}
+.chat-users { flex: 1; overflow-y: auto; margin: 0; padding: 0 8px 8px; list-style: none; }
+.av { flex: none; width: 32px; height: 32px; border-radius: 50%; @include flex(row, 0, center, center); background: var(--ba); color: var(--fa); font-size: 12px; font-weight: 600; }
+.chat-user {
+  @include flex(row, 10px, center); padding: 8px; border-radius: 8px;
+  &.off { opacity: .6; .dot { background: var(--bd2); } }
+  .nm { font-weight: 500; }
+  .note { white-space: nowrap; }
+}
+.users-btn { display: none; @include phone { display: inline-block; } }
+.chat-main { flex: 1; min-width: 0; @include flex(column); position: relative; }
+
+.chat-head {
+  @include flex(row, 10px, center); padding: 12px 16px; border-bottom: 1px solid var(--bd);
+  .ttl { flex: 1; @include flex(column); min-width: 0; b { font-size: 15px; } small { color: var(--mu); } b, small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+}
+.conn {
+  @include flex(row, 6px, center); font-size: 12px; color: var(--mu);
+  .dot { background: var(--grn); }
+  &.wait .dot { background: #F59E0B; } &.down .dot { background: var(--red); }
+  @include phone { .lbl { display: none; } }
+}
+.chat-search { @include flex(row, 8px, center); padding: 8px 16px; border-bottom: 1px solid var(--bd); background: var(--zb); input { flex: 1; } }
+
+.chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; @include flex(column, 8px); }
+.day-sep { align-self: center; padding: 2px 12px; border-radius: 999px; background: var(--hd); color: var(--mu); font-size: 12px; }
+.sys { align-self: center; max-width: 90%; text-align: center; color: var(--sys); font-size: 12px; &.bad { color: var(--red); } }
+.older { align-self: center; }
+
+.msg {
+  @include flex(row, 8px, flex-end); max-width: 78%;
+  .bub { padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: var(--other); color: var(--tx); min-width: 0; }
+  .who-n { display: block; font-size: 12px; font-weight: 600; color: var(--pri); }
+  .who-n .role { color: var(--mu); font-weight: 400; }
+  .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .meta { display: block; text-align: right; font-size: 11px; color: var(--mu); margin-top: 2px; }
+  mark { background: #FDE68A; color: #111827; border-radius: 2px; }
+  &.mine {
+    flex-direction: row-reverse; align-self: flex-end;
+    .bub { background: var(--mine); color: var(--mine-tx); border-radius: 16px 16px 4px 16px; }
+    .meta { color: rgba(255, 255, 255, .8); }
+  }
+  &.pending .bub { opacity: .6; }
+  &.failed .bub { background: var(--errb); color: var(--errf); border: 1px solid var(--red); }
+  &.failed .meta { color: var(--errf); }
+  .retry { @include flex(row, 8px, center); font-size: 12px; margin-top: 4px; .btn { height: 28px; padding: 0 10px; font-size: 12px; } }
+  @include phone { max-width: 92%; }
+}
+.typing { padding: 0 16px 6px; min-height: 22px; color: var(--mu); font-size: 12px; }
+.chat-quick { @include flex(row, 8px); padding: 0 16px 8px; overflow-x: auto; }
+.chat-compose {
+  @include flex(row, 8px, flex-end); padding: 12px 16px; border-top: 1px solid var(--bd);
+  textarea { flex: 1; height: auto; min-height: 40px; max-height: 140px; padding: 9px 12px; font: inherit; resize: none; }
+  .send { flex: none; width: 44px; height: 40px; padding: 0; font-size: 18px; }
+}
+.compose-meta { @include flex(row, 8px, center, space-between); padding: 0 16px 8px; font-size: 12px; color: var(--mu); .over { color: var(--red); } }

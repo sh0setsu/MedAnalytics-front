@@ -1,0 +1,59 @@
+@use 'mixins' as *;
+
+// Каркас страницы целиком на Flexbox: шапка / вкладки / main (растягивается) / нижняя панель.
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  @include flex(row, 12px, center); height: 64px; padding: 0 24px; border-bottom: 1px solid var(--bd2);
+  &.doctor { background: var(--doc); } &.nurse { background: var(--nur); } &.admin { background: var(--adm); }
+  b { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  @include phone { height: 56px; padding: 0 16px; .who { display: none; } }
+}
+.who { font-weight: 500; white-space: nowrap; }
+
+.tabs {
+  @include flex(row, 4px); padding: 0 24px; background: var(--sf); border-bottom: 1px solid var(--bd); overflow-x: auto;
+  a {
+    padding: 12px 14px; color: var(--mu); text-decoration: none; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent;
+    &[aria-current] { color: var(--pri); border-color: var(--pri); }
+  }
+  @include phone { padding: 0 8px; }
+}
+
+main {
+  flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px; @include flex(column, 16px);
+  @include phone { padding: 16px; }
+}
+
+.foot {
+  position: sticky; bottom: 0; @include flex(row, 12px, center); padding: 12px 24px; background: var(--sf); border-top: 1px solid var(--bd);
+  @include phone {
+    padding: 12px 16px; flex-wrap: wrap; gap: 8px;
+    .sp { display: none; }
+    .mu { flex: 1 1 calc(100% - 20px); }
+    .btn { flex: 1 1 40%; padding: 0 10px; }
+    #save { flex-basis: 100%; }
+  }
+}
+
+.row {
+  @include flex(row, 12px, center); flex-wrap: wrap;
+  input { width: 220px; }
+  @include phone {
+    input, select { width: 100%; }
+    select { width: auto; flex: 1 1 140px; }
+    input[type=date] { width: auto; flex: 1; }
+    .mu[for] { display: none; }
+    .btn { flex: 0 0 auto; }
+  }
+}
+.chips { @include flex(row, 8px); overflow-x: auto; padding-bottom: 4px; }
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+  @include phone { grid-template-columns: 1fr 1fr; .st:first-child { grid-column: 1 / -1; } }
+}
+.lgw { flex: 1; @include flex(row); background: var(--bg); }
+.login {
+  margin: auto; width: 420px; max-width: calc(100% - 32px); padding: 32px; background: var(--sf);
+  border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, .1); @include flex(column, 16px);
+  .alert { margin: 0; }
+}

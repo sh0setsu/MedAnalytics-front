@@ -1,0 +1,10 @@
+// Точка входа. Сборка: npm run build:css  →  styles.css
+@use 'tokens';
+@use 'base';
+@use 'layout';
+@use 'components';
+@use 'tables';
+@use 'modal';
+@use 'forms-errors';
+@use 'chat';
+@use 'print';

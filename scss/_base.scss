@@ -1,0 +1,22 @@
+@use 'mixins' as *;
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0; font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--zb); color: var(--tx);
+  &::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--zb); }
+  &.busy { cursor: progress; main { opacity: .6; transition: opacity .15s; } }
+}
+#app { min-height: 100%; @include flex(column); }
+:focus-visible { outline: 2px solid var(--pri); outline-offset: 2px; }
+h1, h2 { margin: 0; font-weight: 600; }
+h1 { font-size: 20px; }
+.sp { flex: 1; }
+.mu { color: var(--mu); margin: 0; }
+.r { text-align: right; }
+.up { text-transform: uppercase; }
+.sub { display: block; color: var(--mu); font-size: 12px; font-weight: 400; }
+.note { color: var(--mu); font-size: 12px; font-weight: 400; }
+.err-t { color: var(--red); }

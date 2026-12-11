@@ -1,0 +1,34 @@
+// Дизайн-токены (CSS custom properties) + тёмная тема без дублирования значений.
+$bp-phone: 700px;
+
+@mixin tokens-light {
+  --pri: #2563EB; --tx: #111827; --mu: #6B7280; --bd: #E5E7EB; --bd2: #D1D5DB;
+  --zb: #F9FAFB; --hd: #F3F4F6; --bg: #EEF2F7; --sf: #fff; --red: #DC2626; --grn: #16A34A;
+  --sel: #DBEAFE; --tot: #E5E7EB; --doc: #E6F0FA; --nur: #FFF3CD; --adm: #E6FFE6;
+  --ba: #DBEAFE; --fa: #1D4ED8; --bb: #EDE9FE; --fb: #6D28D9;
+  --okb: #DCFCE7; --okf: #166534; --wb: #FEF3C7; --wf: #92400E;
+  --errb: #FEE2E2; --errf: #991B1B;
+  --mine: #2563EB; --mine-tx: #fff; --other: #F3F4F6; --sys: #6B7280;
+  color-scheme: light;
+}
+@mixin tokens-dark {
+  --pri: #3B82F6; --tx: #F3F4F6; --mu: #9CA3AF; --bd: #2D3748; --bd2: #3F4B5F;
+  --zb: #0F172A; --hd: #1E293B; --bg: #0B1220; --sf: #162033; --red: #F87171; --grn: #4ADE80;
+  --sel: #1E3A8A; --tot: #243047; --doc: #1E3A5F; --nur: #4A3B12; --adm: #14401F;
+  --ba: #1E3A8A; --fa: #BFDBFE; --bb: #4C1D95; --fb: #DDD6FE;
+  --okb: #14401F; --okf: #86EFAC; --wb: #4A3B12; --wf: #FCD34D;
+  --errb: #4C1D1D; --errf: #FCA5A5;
+  --mine: #2563EB; --mine-tx: #fff; --other: #1E293B; --sys: #9CA3AF;
+  color-scheme: dark;
+}
+
+:root {
+  @include tokens-light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include tokens-dark; }
+}
+:root[data-theme="dark"] { @include tokens-dark; }

@@ -1,0 +1,30 @@
+@use 'mixins' as *;
+
+// ===== Отчёт 3/3: сообщения об ошибках пользователя =====
+.fld {
+  @include flex(column, 6px); font-size: 13px; font-weight: 500;
+  &.chk { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+  &.has-err input, &.has-err select, input[aria-invalid="true"] { border-color: var(--red); box-shadow: 0 0 0 3px var(--errb); }
+}
+// Текст ошибки у поля: иконка + сообщение, читается и без цвета.
+.err {
+  color: var(--red); font-size: 12px; font-weight: 400; @include flex(row, 6px, flex-start);
+  &::before { content: "!"; flex: none; width: 14px; height: 14px; margin-top: 1px; border-radius: 50%; background: var(--red); color: #fff; font-size: 10px; font-weight: 600; line-height: 14px; text-align: center; }
+}
+.alert {
+  @include flex(row, 10px, flex-start); padding: 10px 14px; border: 1px solid var(--red); border-radius: 8px;
+  color: var(--errf); background: var(--errb); font-size: 13px;
+  &::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 600; line-height: 18px; text-align: center; }
+  &.warn { border-color: #F59E0B; color: var(--wf); background: var(--wb); &::before { background: #F59E0B; } }
+  &.info { border-color: var(--pri); color: var(--fa); background: var(--ba); &::before { content: "i"; background: var(--pri); } }
+  .alert-x { margin-left: auto; background: none; border: 0; color: inherit; cursor: pointer; font-size: 16px; line-height: 1; }
+}
+// Страницы-ошибки: 403 / 404 / нет связи / 500.
+.errpage {
+  margin: auto; max-width: 420px; padding: 40px 24px; @include flex(column, 14px, center); text-align: center;
+  .code { font-size: 48px; font-weight: 600; color: var(--red); line-height: 1; }
+  p { margin: 0; }
+  .acts { justify-content: center; }
+}
+
+.err[hidden] { display: none; }
