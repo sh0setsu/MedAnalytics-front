@@ -41,7 +41,7 @@ const HTTP_TEXT = {
 let onUnauthorized = () => {};
 
 async function request(method, path, o = {}) {
-  const { query, body, blob = false, auth = true } = o;
+  const { query, body, form, blob = false, auth = true } = o;
   let url = API_ROOT + path;
   if (query) {
     const p = new URLSearchParams();
@@ -52,10 +52,11 @@ async function request(method, path, o = {}) {
   const headers = { Accept: blob ? '*/*' : 'application/json' };
   if (auth) { const s = Session.load(); if (s) headers.Authorization = 'Bearer ' + s.token; }
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const lng = (typeof I18n !== 'undefined' && I18n.lang) ? I18n.lang : null; if (lng) headers['Accept-Language'] = lng;
 
   let res;
   try {
-    res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(url, { method, headers, body: form ? form : (body === undefined ? undefined : JSON.stringify(body)) });
   } catch (e) {
     throw new ApiError(0, 'Нет связи с сервером (' + API_ROOT + '). Проверьте подключение, адрес в config.js и CORS_ORIGINS на сервере.');
   }
@@ -63,7 +64,11 @@ async function request(method, path, o = {}) {
   if (!res.ok) {
     let data = null;
     try { data = await res.json(); } catch (e) { /* тело не JSON */ }
-    const err = new ApiError(res.status, (data && data.message) || HTTP_TEXT[res.status] || 'Ошибка ' + res.status, data && data.fields);
+    // поля ошибок: { fields: {поле: текст} } (код бэкенда) или { fieldErrors: [{field, message}] } (API.md)
+    let fields = data && data.fields;
+    if (data && Array.isArray(data.fieldErrors) && data.fieldErrors.length) { fields = fields || {}; data.fieldErrors.forEach(x => { fields[x.field] = x.message; }); }
+    const err = new ApiError(res.status, (data && data.message) || HTTP_TEXT[res.status] || 'Ошибка ' + res.status, fields);
+    if (data && data.code) err.code = data.code;
     if (res.status === 401 && auth) onUnauthorized();
     throw err;
   }
@@ -136,9 +141,41 @@ const Api = {
   /* --- аудит (ADMIN) --- */
   audit: (page, size = 20) => request('GET', '/audit', { query: { page, size } }),
 
-  /* --- чат, групповая рассылка (контракт: docs/CHAT_API.md; при отличиях от API 5/2 правятся пути здесь) --- */
-  chatHistory: (beforeId, limit) => request('GET', '/chat/messages', { query: { beforeId, limit } }),
-  chatSince: afterId => request('GET', '/chat/messages', { query: { afterId, limit: 100 } }),
-  chatSend: text => request('POST', '/chat/messages', { body: { text } }),
-  chatParticipants: () => request('GET', '/chat/participants')
+  /* --- чат (API.md «Чат»): список собеседников по REST, сообщения — по WebSocket (см. chat.js) --- */
+  chatUsers: (page, size = 50) => request('GET', '/chat/users', { query: { page, size } }),
+
+  /* --- лабораторный API (API.md «Лабораторный API») --- */
+  labDepartments: () => request('GET', '/lab/departments'),
+  labDepartmentCreate: name => request('POST', '/lab/departments', { body: { name } }),
+  labAssign: (userId, departmentId) => request('PUT', `/lab/employees/${userId}/department`, { body: { departmentId } }),
+  labItems: (kind, includeInactive) => request('GET', '/lab/items', { query: { kind, includeInactive: includeInactive ? 'true' : 'false' } }),
+  labItemCreate: (kind, name) => request('POST', '/lab/items', { body: { kind, name } }),
+  labItemActive: (id, active) => request('PUT', `/lab/items/${id}/active`, { query: { active: active ? 'true' : 'false' } }),
+  labTemplates: () => request('GET', '/lab/templates'),
+  labTemplateCreate: b => request('POST', '/lab/templates', { body: b }),
+  labTemplateUpdate: (id, b) => request('PUT', '/lab/templates/' + id, { body: b }),
+  labTemplateArchive: (id, version) => request('DELETE', '/lab/templates/' + id, { query: { version } }),
+  labPatients: (q, page = 0, size = 50) => request('GET', '/lab/patients', { query: { q, page, size } }),
+  labPatientCreate: b => request('POST', '/lab/patients', { body: b }),
+  labStudies: (page = 0, size = 100) => request('GET', '/lab/studies', { query: { page, size } }),
+  labStudyCreate: (templateId, patientId) => request('POST', '/lab/studies', { body: { templateId, patientId } }),
+  labStudyComplete: (id, results) => request('POST', `/lab/studies/${id}/complete`, { body: { results } }),
+  labStats: query => request('GET', '/lab/statistics', { query }),
+
+  /* --- аккаунт: регистрация, подтверждение email, профиль, аватар, язык (docs/API_SPRINT_6_7.md) --- */
+  register: b => request('POST', '/auth/register', { body: b, auth: false }),
+  verifyEmail: token => request('POST', '/auth/verify-email', { body: { token }, auth: false }),
+  resendVerification: email => request('POST', '/auth/resend-verification', { body: { email }, auth: false }),
+  profile: () => request('GET', '/users/me'),
+  profileUpdate: b => request('PUT', '/users/me', { body: b }),
+  avatarUpload: file => { const f = new FormData(); f.append('file', file); return request('POST', '/users/me/avatar', { form: f }); },
+  avatarDelete: () => request('DELETE', '/users/me/avatar'),
+  avatarBlob: id => request('GET', `/users/${id}/avatar`, { blob: true }),
+  setLanguage: language => request('PUT', '/users/me/language', { body: { language } }),
+
+  /* --- поиск (docs/API_SPRINT_6_7.md) --- */
+  search: query => request('GET', '/search', { query }),
+  searchAuthors: () => request('GET', '/search/authors'),
+
+  wsUrl: () => (CFG.chat && CFG.chat.wsUrl) || API_ROOT.replace(/^http/, 'ws').replace(/\/api\/v1$/, '') + '/ws/chat'
 };

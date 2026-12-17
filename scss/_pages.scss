@@ -1,0 +1,64 @@
+@use 'mixins' as *;
+
+// ===== Шапка: поиск на каждой странице (7/3), переключатель языка (7/2), аватар (6/3) =====
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bar {
+  .hsearch { @include flex(row, 6px, center); input { width: 240px; height: 36px; } }
+  .lang select { height: 36px; padding: 0 8px; }
+  .me { @include flex(row, 8px, center); padding: 2px 10px 2px 2px; border-radius: 999px; color: var(--tx); font-weight: 500; text-decoration: none; white-space: nowrap; &:hover { background: rgba(0, 0, 0, .06); } &[aria-current] { outline: 2px solid var(--pri); outline-offset: 1px; } }
+  @include phone {
+    flex-wrap: wrap; height: auto; min-height: 56px; padding: 8px 16px; row-gap: 8px;
+    b { flex: 1 1 0; }
+    .sp { display: none; }
+    .me span:not(.av) { display: none; }
+    .hsearch { order: 9; flex: 1 1 100%; input { flex: 1; width: auto; } }
+  }
+}
+.lg-top { position: absolute; top: 16px; right: 16px; }
+.lgw { position: relative; }
+.center { text-align: center; }
+.pad { padding: 20px; @include flex(column, 14px); }
+.nbadge { display: inline-block; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; &[hidden] { display: none; } }
+
+// ===== Аватары =====
+.av { flex: none; width: 32px; height: 32px; border-radius: 50%; @include flex(row, 0, center, center); overflow: hidden; background: var(--ba); color: var(--fa); font-size: 12px; font-weight: 600; img { width: 100%; height: 100%; object-fit: cover; display: block; } &.grp { background: var(--pri); color: #fff; font-size: 16px; } }
+.prof { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; @include phone { grid-template-columns: 1fr; } }
+.av-row { @include flex(row, 16px, center); flex-wrap: wrap; }
+.av-ctl { @include flex(column, 8px); p { margin: 0; } .acts { justify-content: flex-start; } }
+
+// ===== Фильтры и CRUD (6/2) =====
+.filters { align-items: center; }
+.inl-l { @include flex(row, 6px, center); color: var(--mu); input { width: auto; } }
+.seg { @include flex(row); border: 1px solid var(--bd2); border-radius: 8px; overflow: hidden; button { height: 38px; padding: 0 14px; border: 0; background: var(--sf); color: var(--tx); font: inherit; cursor: pointer; &[aria-selected="true"] { background: var(--pri); color: #fff; } } }
+.card-h, .sec-h { font-size: 16px; padding: 12px 16px 0; margin: 0; }
+.sec-h { padding: 8px 0 0; }
+fieldset { margin: 0; border: 1px solid var(--bd); border-radius: 8px; padding: 12px; @include flex(column, 10px); min-width: 0; legend { padding: 0 6px; font-size: 13px; font-weight: 600; } &.has-err { border-color: var(--red); } }
+.chk { @include flex(row, 8px, center); font-weight: 400; }
+.chks { @include flex(row, 4px 16px); flex-wrap: wrap; }
+.fe-row { display: grid; grid-template-columns: 1fr 1.4fr 120px auto; gap: 8px; align-items: center; @include phone { grid-template-columns: 1fr 1fr; .ft, .btn { grid-column: auto; } } }
+.eq-row { @include flex(row, 12px, center, space-between); .eu { width: 90px; text-align: right; } }
+.sc, .ec { width: 18px; height: 18px; padding: 0; accent-color: var(--pri); }
+
+// ===== Поиск (7/3) =====
+.search-pg { @include flex(column, 16px); }
+.sform { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; .wide { grid-column: 1 / -1; } @include phone { grid-template-columns: 1fr; } }
+.cnt { color: var(--mu); font-size: 12px; }
+.res-h { @include flex(row, 12px, center); flex-wrap: wrap; h2 { font-size: 16px; } }
+.hits { list-style: none; margin: 0; padding: 0; }
+.hit { padding: 14px 16px; border-bottom: 1px solid var(--bd); &:last-child { border-bottom: 0; } p { margin: 4px 0 0; } }
+.hit-h { @include flex(row, 10px, center); }
+.hit-t { font-weight: 600; font-size: 15px; color: var(--pri); text-decoration: none; &:hover { text-decoration: underline; } &:not([href]) { color: var(--tx); } }
+.hit-s { color: var(--tx); overflow-wrap: anywhere; }
+mark { background: #FDE68A; color: #111827; border-radius: 2px; padding: 0 1px; }
+.tips { text-align: left; color: var(--mu); margin: 0; padding-left: 18px; }
+
+// ===== Список диалогов чата (6/3-чат) =====
+.side-h { @include flex(row, 8px, center, space-between); padding: 10px 16px 0; h2 { font-size: 14px; } }
+.chat-side > input { margin: 8px 12px; height: 36px; }
+.conv { width: 100%; @include flex(row, 10px, center); padding: 8px; border: 0; border-radius: 8px; background: none; color: var(--tx); font: inherit; text-align: left; cursor: pointer; &:hover { background: var(--hd); } &.on { background: var(--ba); } }
+.cmain { flex: 1; min-width: 0; @include flex(column); .nm { font-weight: 500; } .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+.newmsg { position: absolute; right: 24px; bottom: 150px; z-index: 3; border-radius: 999px; &[hidden] { display: none; } }
+.chat-users li.empty, .chat-users li.alert { margin: 8px; }
+
+.adv { grid-column: 1 / -1; summary { cursor: pointer; font-weight: 600; padding: 4px 0; } .adv-b { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; margin-top: 10px; @include phone { grid-template-columns: 1fr; } } }
+.adv .adv-b fieldset.fld { grid-column: 1 / -1; }

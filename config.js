@@ -13,9 +13,7 @@
 window.MEDCOMPLEX = {
   apiBase: null,
   timeZone: 'Europe/Minsk',
-  // Чат (групповая рассылка, спринт 5):
-  //   pollMs    — период опроса новых сообщений, мс;
-  //   wsUrl     — адрес WebSocket (например 'ws://localhost:8080/ws/chat'); null — только опрос;
-  //   pageSize  — размер порции истории; maxLength — максимальная длина сообщения.
-  chat: { pollMs: 3000, wsUrl: null, pageSize: 50, maxLength: 2000 }
+  // Чат (WebSocket, см. API.md): wsUrl — явный адрес сокета (null — ws://<хост API>/ws/chat);
+  // maxLength — максимальная длина сообщения (на сервере — 2000).
+  chat: { wsUrl: null, maxLength: 2000 }
 };

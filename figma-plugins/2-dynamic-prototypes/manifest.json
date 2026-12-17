@@ -1,8 +1,0 @@
-{
-  "name": "Динамические прототипы (смартфон + планшет + компьютер)",
-  "id": "9876543210987650002",
-  "api": "1.0.0",
-  "main": "code.js",
-  "editorType": ["figma"],
-  "documentAccess": "dynamic-page"
-}

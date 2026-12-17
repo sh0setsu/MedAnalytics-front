@@ -1,8 +1,0 @@
-{
-  "name": "Med Complex UI Generator (Tablet + Phone)",
-  "id": "9876543210987654321",
-  "api": "1.0.0",
-  "main": "code.js",
-  "editorType": ["figma"],
-  "documentAccess": "dynamic-page"
-}
